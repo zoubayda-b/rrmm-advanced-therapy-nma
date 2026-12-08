@@ -1,51 +1,110 @@
 ---
-title: "CAR-T, bispecifics and dual-bispecific combinations in early relapsed multiple myeloma"
-subtitle: "An anchored network meta-analysis where the comparator is the problem"
+title: "Advanced therapies in relapsed/refractory multiple myeloma"
+subtitle: "An anchored indirect comparison and frequentist network meta-analysis of progression-free survival"
 author: "Zoubayda Baoubbou"
-date: "2026-11-16"
-version: "0.1 — DRAFT, not frozen"
+date: "2026-12-08"
+version: "0.2 — DRAFT, not frozen"
 format: html
 ---
 
 ::: {.callout-important}
-## Status: v0.1 draft
+## Status: v0.2 draft
 This protocol is **not frozen**. Nothing in `R/02-` … `R/07-` may be run against
 trial data until this document is signed off and tagged `protocol-v1.0`.
-Every later change must be recorded in the **Amendments log** (§19) with date and
+Every later change must be recorded in the **Amendments log** with date and
 reason.
+
+V1 scope follows the **RRMM V1 Field Guide, 28 November 2026**. The four named
+trials are seed candidates, not a locked network.
 :::
 
 # Background and decision context {#sec-background}
 
 <!--
 TODO (Phase 0, ~300 words). Answer, in this order:
-  1. What is the clinical problem in early relapsed myeloma right now?
+  1. What is the clinical problem in relapsed/refractory myeloma now?
   2. Why is the comparison contested? (CAR-T vs off-the-shelf bispecifics,
      sequencing, access, cost.)
   3. What decision does a payer/clinician actually make, and what would they
      do differently depending on the answer?
-  4. What is missing from the published literature? (The brief: 11 unanchored
-     MAICs, most company-funded, none anchored across the whole early-relapse
-     network with an explicit transitivity assessment.)
+  4. What is missing from the published literature? (Many unanchored MAICs,
+     often company-funded, few with an explicit transitivity assessment.)
 -->
+
+# V1 at a glance {#sec-scope}
+
+| Element | V1 decision |
+|---|---|
+| Question | What are the relative PFS effects of selected advanced therapy regimens versus a standard-care anchor in RRMM? |
+| Population | Adults with RRMM in eligible randomised populations; core focus 1–3 prior lines, deviations documented. Not a uniform second-line population. |
+| Interventions | Advanced regimens from CAR-T, bispecific antibody, ADC and CELMoD categories — **only those with eligible RCT evidence** |
+| Comparator | Standard-care anchor. **DPd preferred** if it is the common comparator; composite SOC only with explicit clinical justification. |
+| Outcome | PFS, measured as a hazard ratio with 95% CI |
+| Design | Randomised controlled trials |
+| Primary method | Anchored Bucher comparison + frequentist NMA, subject to network adequacy |
+| Model | Common-effect primary if the network is sparse; random-effects if heterogeneity is estimable and supported |
+| Credibility | RoB 2 for studies; CINeMA for key comparisons |
+| Final product | Reproducible repo, Quarto report, one-page decision memo, 10-minute defence |
+
+## Boundary
+
+Excluded from V1: Bayesian NMA, meta-regression, OS NMA, detailed safety NMA,
+comparator decomposition, class-level pooling, individual patient data and full
+cost-effectiveness modelling. These are V2 extensions, not failures of V1.
+The previous Bayesian draft is preserved in `v2/`.
 
 # PICO and eligibility {#sec-pico}
 
-| Element | Specification |
+| Element | Definition |
 |---|---|
-| **P** | Adults with relapsed/refractory multiple myeloma, 1–4 prior lines, lenalidomide-exposed or refractory, no prior BCMA-directed therapy (primary analysis) |
-| **I** | Cilta-cel; ide-cel; teclistamab + daratumumab; elranatamab; talquetamab + daratumumab ± pomalidomide; teclistamab + talquetamab; talquetamab + pomalidomide |
-| **C** | DPd, PVd, DVd, EPd, Rd, Kd — modelled first as one composite "physician's choice" node |
-| **O** | Primary: PFS (HR). Secondary: OS; ORR; ≥CR; MRD negativity; CRS; ICANS; infections; discontinuation |
-| **S / design** | Phase 3 RCTs. Randomised phase 2 permitted? **TODO: decide and justify.** |
-| **T / data cut** | 2026-11-15; ASH 2026 abstracts flagged as abstract-only |
+| **P** | Adults with relapsed/refractory multiple myeloma represented in eligible randomised trials |
+| **I** | Advanced therapy regimens from CAR-T, bispecific antibody, ADC and CELMoD categories, defined at the **regimen level** |
+| **C** | Standard-care anchor, preferably a single common regimen such as DPd; composite SOC only if justified |
+| **O** | PFS, expressed as a hazard ratio |
+| **S / design** | Randomised controlled trials |
+| **T / time horizon** | PFS follow-up reported in each trial; no extrapolation in V1 |
+| **Setting** | Secondary/tertiary haematology care, as represented by the trials |
 
-::: {.callout-note}
-## Decision to make and record
-Does **KarMMa-3** (2–4 prior lines, triple-class exposed) belong in the primary
-network or only in a sensitivity analysis? Write the answer here in one sentence
-and add it to the decisions log in the README.
-:::
+## The treatment-node rule
+
+A node is a full treatment strategy, not a drug class. Do not create four nodes
+called "CAR-T", "bispecific", "ADC" and "CELMoD". That would pool treatments
+that are not interchangeable.
+
+| Category | Examples | How to handle in V1 |
+|---|---|---|
+| CAR-T | Cilta-cel, ide-cel | Separate regimen nodes if eligible trials exist |
+| Bispecific antibodies | Teclistamab, elranatamab, talquetamab | Separate regimens; do not pool as "bispecific" |
+| ADCs | Belantamab mafodotin-based regimens | Separate regimens; combination and monotherapy are different nodes |
+| CELMoDs | Mezigdomide-based regimens | Include only with an eligible RCT; otherwise future extension |
+| Standard care | PVd, DPd, other investigator-selected regimens | Prefer a single anchor; composite SOC only with explicit justification |
+
+## Candidate trials (seed list, not locked)
+
+Verify every arm, population, comparator, data cut and PFS estimate from the
+publication, supplement or registry.
+
+| Trial | Advanced arm | Comparator | Main V1 concern |
+|---|---|---|---|
+| CARTITUDE-4 | Cilta-cel | Physician's choice of PVd or DPd | Mixed comparator; prior-line differences |
+| MajesTEC-3 | Teclistamab-based regimen | Standard care; verify exact arms | Verify population, comparator, data maturity |
+| MagnetisMM-5 | Elranatamab + daratumumab | Standard care; verify exact arms | Multi-arm correlation; verify arms |
+| MonumenTAL-3 | Talquetamab + daratumumab | Standard care; verify exact arms | Verify population, comparator, data maturity |
+
+## What "anchored" means
+
+An anchored comparison uses a common comparator — the anchor — to connect
+treatments that were never randomised against each other. If Trial 1 compares
+A with C and Trial 2 compares B with C, A versus B can be estimated through C,
+provided the trials are sufficiently comparable on factors that modify the
+relative treatment effect.
+
+## Plain-language definition of transitivity
+
+The patients, prior treatments, comparator regimens and trial circumstances must
+be similar enough that the common anchor means the same thing in each trial. If
+it does not, the indirect comparison may be statistically computable but
+clinically misleading.
 
 # Search strategy {#sec-search}
 
@@ -54,74 +113,69 @@ TODO (Phase 3). Three blocks joined with AND:
   1. Disease: multiple myeloma, plasma cell neoplasm.
   2. Intervention: CAR-T, BCMA, GPRC5D, bispecific, and each named drug.
   3. Design: randomised controlled trial, phase 3.
-Databases: MEDLINE/PubMed, Embase, CENTRAL.
-Hand-searches: ASH/ASCO/EHA 2024–2026, ClinicalTrials.gov, company press releases.
+Databases: MEDLINE/PubMed, Embase if accessible, CENTRAL.
+Hand-searches: ASH/ASCO/EHA and ClinicalTrials.gov.
 All searches run on the same day; raw exports saved to data/raw/search/ with
-date, database, query and record count.
+date, database, query and record count. Do not pretend you searched a database
+you did not search.
 -->
 
 # Study selection {#sec-selection}
 
 <!--
-TODO (Phase 3). Describe: deduplication (by script, not by hand), title/abstract
-screening, full-text screening, one exclusion reason per excluded full text,
-PRISMA count reconciliation, reference-checking of included trials and recent
-systematic reviews / MAICs.
+TODO (Phase 3). Describe: deduplication by script, title/abstract screening,
+full-text screening, one exclusion reason per excluded full text, PRISMA count
+reconciliation, reference-checking of included trials and recent systematic
+reviews / MAICs.
 -->
 
 # Outcomes and definitions {#sec-outcomes}
 
 | Outcome | Type | Measure | Definition to use | Notes |
 |---|---|---|---|---|
-| PFS | time-to-event | HR (log scale) | IRC/BICR-assessed where available | Primary |
-| OS | time-to-event | HR (log scale) | | Often immature — see §18 |
-| ORR | binary | OR | ≥PR | |
-| ≥CR | binary | OR | | |
-| MRD negativity | binary | OR | State assay and threshold | |
-| CRS | binary | OR | State grading system (ASTCT) | |
-| ICANS | binary | OR | State grading system | |
-| Infections | binary | OR | Grade ≥3 | |
-| Discontinuation | binary | OR | Any-cause | |
+| PFS | time-to-event | HR (log scale) | IRC/BICR-assessed where available | **Primary and only V1 outcome** |
+
+V1 does not analyse OS, response, MRD or safety. The data dictionary reserves
+vocabulary for them so V2 can extend the tables without a schema break.
 
 ::: {.callout-warning}
 ## The trap this table exists to prevent
-Mixing PFS definitions (investigator vs IRC), or mixing HR with OR, is one of the
-listed failure modes. Pin the definition **per trial** in `outcomes.csv` before
-pooling anything.
+Mixing PFS definitions (investigator vs IRC), or mixing HR with OR, is a listed
+failure mode. Pin the definition **per trial** in `outcomes.csv` before pooling
+anything.
 :::
 
 # Data extraction and dictionary {#sec-extraction}
 
 <!--
-TODO (Phase 4). Four relational tables — studies.csv, arms.csv, outcomes.csv,
-rob.csv. Pilot on two trials, refine, then extract the rest. Every number carries
-its source (table, figure, page or abstract number). 100% second-pass check.
-Write data/data-dictionary.md before extracting, not after.
+TODO (Phase 4). Six tables — studies.csv, arms.csv, outcomes.csv,
+comparisons.csv, sources.csv, rob.csv. Pilot on two trials, refine, then extract
+the rest. Every number carries its source (table, figure, page or abstract
+number). 100% second-pass check. Write data/data-dictionary.md before
+extracting, not after.
 -->
 
 # Risk of bias {#sec-rob}
 
 <!--
-TODO (Phase 10, but specify now). RoB 2, per trial, for PFS, OS and response.
-State which domains apply to which outcome. Flag that MagnetisMM-5 and
-MonumenTAL-6 are abstract-only and therefore have an unavoidable
-"missing outcome data" / reporting concern.
+TODO (Phase 9, but specify now). RoB 2, per trial, for PFS. State which domains
+apply. Flag any abstract-only trial and the unavoidable reporting concern.
 -->
 
 # Effect measures {#sec-effects}
 
 <!--
-TODO. HR for time-to-event outcomes: convert to log HR and SE.
-OR for binary outcomes: rebuild 2x2 tables.
-State the zero-cell correction **in advance** (e.g. 0.5 continuity correction, or
-Peto OR) and the CI method.
+TODO. HR for PFS: convert to log HR and SE.
+  log HR = log(HR)
+  SE = (log(ci_high) - log(ci_low)) / (2 * qnorm(0.975))
+State the conversion explicitly and hand-check one trial.
 -->
 
 # Pairwise meta-analysis {#sec-pairwise}
 
 <!--
-TODO. Model: fixed and random effects; τ² estimator (REML / Paule–Mandel /
-DerSimonian–Laird); I², Q, prediction interval, Knapp–Hartung where relevant.
+TODO. Model: fixed and random effects; tau^2 estimator (REML / Paule-Mandel /
+DerSimonian-Laird); I^2, Q, prediction interval, Knapp-Hartung where relevant.
 Rule: do NOT pool when there is one trial per comparison — say so explicitly.
 -->
 
@@ -135,88 +189,77 @@ se_{AC} = \sqrt{se_{AB}^2 + se_{BC}^2}, \qquad
 CI_{AC} = \exp\!\left(d_{AC} \pm 1.96\, se_{AC}\right)
 $$
 
+This is the core calculation learned by hand before using R. Bucher is intended
+for a simple star network where A and B are each compared with C and there is no
+direct A-versus-B evidence. It produces a number but cannot test consistency.
+
 <!--
-TODO. State the anchor used in the worked example (e.g. cilta-cel vs
-elranatamab through DPd), why that anchor, and the condition under which Bucher
-is sufficient. Bucher produces a number but cannot test consistency.
+TODO (Phase 6). State the anchor used in the worked example and why. Record the
+hand calculation in reports/bucher-learning-note.qmd before implementing
+R/03-bucher.R.
 -->
 
 # Frequentist NMA {#sec-nma-freq}
 
 <!--
-TODO. Reference treatment = SOC-composite. Multi-arm covariance: CS or HCS —
-choose and justify. Common-effect and random-effects both fitted; state which is
-primary **before** seeing results. Consistency: node-splitting, design-by-
-treatment interaction, net heat plot. P-scores reported with an explicit caveat
-that they are not a ranking of clinical superiority.
+TODO (Phase 7). Reference treatment = DPd (or the justified anchor).
+Use netmeta. Multi-arm covariance: CS or HCS — choose and justify. Pre-specify
+common-effect versus random-effects before seeing results. Consistency:
+node-splitting and design-by-treatment interaction ONLY if informative closed
+loops exist. If the network is a star, state that consistency is not empirically
+assessable. P-scores reported with an explicit caveat that they are not a
+ranking of clinical superiority. Do not force an NMA if Phase 4B says no-go.
 -->
 
-# Bayesian NMA {#sec-nma-bayes}
+# Network feasibility gate (Phase 4B) {#sec-feasibility}
 
 <!--
-TODO. gemtc: 4 chains, 20,000 iterations, thinning, half-normal prior on τ.
-Convergence: Rhat, effective sample size, trace plots. Model comparison: DIC /
-residual deviance. Sensitivity: alternative priors, fixed vs random.
--->
-
-# Comparator definitions {#sec-comparator}
-
-The central judgement of the project. Three defensible models; **all three are
-run**:
-
-1. **Composite SOC node** — every control arm becomes "physician's choice".
-2. **Decomposed regimens** — DPd, PVd, DVd, EPd as separate nodes, connected via
-   APOLLO, IKARIA-MM, OPTIMISMM and ELOQUENT-3.
-3. **Network meta-regression** — keep the composite node, model prior lines and
-   prior anti-CD38 exposure as effect modifiers.
-
-<!--
-TODO. State the primary model and what would count as a conclusion that flips
-between models. If the conclusion flips, that is a publishable judgement about
-the comparator definition, not a failed analysis.
+TODO. Before fitting: map the actual arms; check the anchor, connectivity,
+comparator exchangeability, data maturity, effect-modifier balance and multi-arm
+structure. Decide go / modify / no-go. Write the verdict here and in
+reports/transitivity-memo.qmd. A connected network is not automatically a
+credible network.
 -->
 
 # Transitivity and consistency {#sec-transitivity}
 
-| Trial | Prior anti-CD38 | Len-refractory | Population note |
-|---|---|---|---|
-| CARTITUDE-4 | ≈24% refractory | Required | Earlier line, less refractory |
-| KarMMa-3 | ≈95% refractory | Triple-class exposed | Heavily pretreated; control PFS 4.4 mo |
-| MajesTEC-3 | Daratumumab-refractory excluded | Required | Control PFS 18.1 mo |
-| MagnetisMM-5 | ≈5.9% prior exposure | Required | Mostly anti-CD38-naïve |
-| MonumenTAL-3 | Stratified by prior exposure | Required | Mixed exposure |
-| MonumenTAL-6 | Required prior anti-CD38 | Required | Closest to current second-line practice |
+| Trial | Prior lines | Prior anti-CD38 | Lenalidomide-refractory | Population note |
+|---|---|---|---|---|
+| CARTITUDE-4 | 1–3 | Verify | Required | Mixed PVd/DPd comparator |
+| MajesTEC-3 | Verify | Verify | Verify | Verify arms and maturity |
+| MagnetisMM-5 | Verify | Verify | Verify | Verify multi-arm structure |
+| MonumenTAL-3 | Verify | Verify | Verify | Verify arms and maturity |
 
 <!--
-TODO. Name the biggest threat to transitivity in ONE sentence. Then state the
-diagnostic that would falsify the network. Add the falsification criterion to
-§18.
+TODO (Phase 8). Name the biggest threat to transitivity in ONE sentence. Then
+state the diagnostic that would falsify the network. Record it in the decision
+rules.
 -->
 
 # Sensitivity analyses {#sec-sensitivity}
 
-Pre-specified, not post hoc:
+Pre-specified, not post hoc. Keep the list short:
 
-- [ ] Exclude KarMMa-3
-- [ ] Exclude high-risk-of-bias trials
-- [ ] Alternative effect measure
-- [ ] Composite vs decomposed comparator
-- [ ] Decomposed comparator with backbone trials added
-- [ ] Abstract-only trials excluded
+- [ ] Exclude a trial with a major population or comparator concern
+- [ ] Exclude high-risk-of-bias trials where justified
+- [ ] Alternative model specification if supported
+- [ ] Alternative data cut only if pre-specified
+
+Do not run dozens of analyses because you can. Comparator decomposition is V2.
 
 # Certainty (CINeMA) {#sec-cinema}
 
 <!--
-TODO. CINeMA for the key comparisons: cilta-cel vs SOC, tec-dara vs SOC,
-elranatamab vs SOC, Tal-DP vs SOC, Tec-Tal vs SOC. Each domain judgement must
-cite the RoB or extraction evidence that supports it.
+TODO (Phase 9). CINeMA for the key comparisons: one per seed regimen versus the
+anchor. Each domain judgement must cite the RoB or extraction evidence that
+supports it.
 -->
 
 # Reporting (PRISMA-NMA) {#sec-reporting}
 
 <!--
-TODO. PRISMA 2020 flow + PRISMA-NMA checklist. Name the files that will hold
-them and where they will live in the repo.
+TODO (Phase 10). PRISMA 2020 flow + PRISMA-NMA checklist. Name the files that
+will hold them and where they live in the repo.
 -->
 
 # Decision rules {#sec-decisions}
@@ -237,3 +280,4 @@ amendments log is a protocol nobody can trust.
 | Date | Version | Section | Change | Reason |
 |---|---|---|---|---|
 | 2026-11-25 | 0.1 | all | Initial scaffold created | Phase 0 start |
+| 2026-12-08 | 0.2 | all | Scope narrowed to V1 field guide: PFS only, four seed trials, DPd preferred anchor; Bayesian NMA and comparator decomposition moved to V2 | New V1 project summary (28 Nov 2026) |

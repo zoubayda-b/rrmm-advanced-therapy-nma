@@ -56,12 +56,14 @@ pkgs_core <- c(
 )
 
 # Evidence-synthesis packages are deliberately NOT loaded yet.
-# The brief forbids modelling before the protocol is frozen (Phase 2).
+# The field guide forbids modelling before the protocol is frozen (Phase 2).
 # Uncomment each block when its phase begins:
 #
 #   Phase 5 : "meta", "metafor"
 #   Phase 7 : "netmeta"
-#   Phase 8 : "gemtc", "multinma", "coda"
+#
+# Bayesian packages (gemtc, multinma) are V2 only and are not part of this
+# project's V1 dependency set.
 
 missing <- pkgs_core[!vapply(pkgs_core, requireNamespace, logical(1), quietly = TRUE)]
 if (length(missing) > 0) {
@@ -99,9 +101,10 @@ theme_rrmm <- function(base_size = 12) {
 ggplot2::theme_set(theme_rrmm())
 
 # --- Random seed -------------------------------------------------------------
-# Only the Bayesian phase (Phase 8) is stochastic, but set it now so the habit
-# is in place. The date matches the data cut, so the seed is not arbitrary.
-SEED <- 20261115L
+# V1 is deterministic (frequentist only), but set a seed now so the habit is in
+# place and any later resampling step is reproducible. The date matches the
+# field guide, so the seed is not arbitrary.
+SEED <- 20261128L
 set.seed(SEED)
 
 # --- Treatment vocabulary ----------------------------------------------------
@@ -113,31 +116,31 @@ set.seed(SEED)
 # This is a *scientific* decision, not a coding one: it defines the nodes of the
 # network. It is locked at protocol-v1.0 and changed only via the amendments log.
 #
-# TODO(ZB, Phase 0): confirm or edit, then lock at protocol-v1.0.
+# V1 scope (28 Nov 2026 field guide): four SEED trials, PFS only. Regimens are
+# nodes; "CAR-T", "bispecific", "ADC" and "CELMoD" are not nodes.
+#
+# TODO(ZB, Phase 4): verify every exact arm and regimen against the publication,
+# supplement or registry, then edit the labels before the protocol is frozen.
 treatments <- c(
   # --- advanced-therapy nodes (experimental) ---
-  "cilta-cel",            # CARTITUDE-4
-  "ide-cel",              # KarMMa-3
-  "tec-dara",             # teclistamab + daratumumab          (MajesTEC-3)
-  "elranatamab",          # MagnetisMM-5
-  "tal-dara-pom",         # talquetamab + daratumumab + pomalidomide (MonumenTAL-3)
-  "tal-dara",             # talquetamab + daratumumab          (MonumenTAL-3)
-  "tec-tal",              # teclistamab + talquetamab          (MonumenTAL-6)
-  "tal-pom",              # talquetamab + pomalidomide         (MonumenTAL-6)
+  "cilta-cel",          # CARTITUDE-4
+  "tec-based",          # MajesTEC-3  — verify exact regimen / arms
+  "elranatamab-dara",   # MagnetisMM-5 — verify exact arms
+  "tal-dara",           # MonumenTAL-3 — verify exact arms
 
-  # --- standard-of-care node(s) ---
-  # Primary analysis: ONE composite node. Decomposed sensitivity (Phase 9) uses
-  # the individual regimens below instead.
-  "SOC-composite",
-  "DPd", "PVd", "DVd", "EPd", "Rd", "Kd",
-
-  # --- backbone anchors (decomposed sensitivity only) ---
-  "Pd", "Vd"
+  # --- standard-care anchor(s) ---
+  # DPd is the preferred anchor. PVd is CARTITUDE-4's physician's-choice
+  # alternative and is therefore an explicit transitivity threat, not a second
+  # anchor. A composite "SOC-composite" node is permitted ONLY with explicit
+  # clinical justification, recorded in the protocol and the decisions log.
+  "DPd",
+  "PVd",
+  "SOC-composite"
 )
 
 # The reference treatment for the NMA. Changing this changes every reported
 # contrast, so it is fixed before any model is fitted.
-REFERENCE <- "SOC-composite"
+REFERENCE <- "DPd"
 
 # --- Guard rails -------------------------------------------------------------
 stopifnot(

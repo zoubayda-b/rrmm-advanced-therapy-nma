@@ -19,28 +19,35 @@ tar_option_set(
 
 # ---------------------------------------------------------------------------
 # Phase 4 onwards. Uncomment and extend as each phase lands.
-# The targets are ordered by dependency, not by line number: targets works that
-# out from the object names.
+# V1 is PFS only. Bayesian NMA and meta-regression live in v2/ and are not
+# targets here.
 # ---------------------------------------------------------------------------
 list(
-  # tar_target(studies,  readr::read_csv(here::here("data", "studies.csv"))),
-  # tar_target(arms,     readr::read_csv(here::here("data", "arms.csv"))),
-  # tar_target(outcomes, readr::read_csv(here::here("data", "outcomes.csv"))),
-  # tar_target(rob,      readr::read_csv(here::here("data", "rob.csv"))),
+  # tar_target(studies,     readr::read_csv(here::here("data", "studies.csv"))),
+  # tar_target(arms,        readr::read_csv(here::here("data", "arms.csv"))),
+  # tar_target(outcomes,    readr::read_csv(here::here("data", "outcomes.csv"))),
+  # tar_target(comparisons, readr::read_csv(here::here("data", "comparisons.csv"))),
+  # tar_target(sources,     readr::read_csv(here::here("data", "sources.csv"))),
+  # tar_target(rob,         readr::read_csv(here::here("data", "rob.csv"))),
   #
   # tar_target(validated, {
   #   source(here::here("R", "00-setup.R"))
   #   source(here::here("R", "01-validate.R"))
-  #   validate_data(studies, arms, outcomes, rob, treatments)
-  #   list(studies = studies, arms = arms, outcomes = outcomes, rob = rob)
+  #   validate_data(studies, arms, outcomes, comparisons, sources, rob, treatments)
+  #   list(studies = studies, arms = arms, outcomes = outcomes,
+  #        comparisons = comparisons, sources = sources, rob = rob)
   # }),
   #
-  # tar_target(pairwise,   run_pairwise(validated)),
-  # tar_target(bucher_res, run_bucher(pairwise)),
-  # tar_target(nma_freq,   run_nma_frequentist(validated)),
-  # tar_target(nma_bayes,  run_nma_bayesian(validated)),
-  # tar_target(transitivity, build_transitivity_table(validated)),
-  # tar_target(certainty,  build_certainty_table(validated, nma_freq)),
+  # tar_target(pairwise,    run_pairwise(validated)),
+  # tar_target(bucher_res,  run_bucher(pairwise)),
+  # tar_target(nma_fit,     run_nma(validated$comparisons, reference = "DPd")),
+  # tar_target(diagnostics, run_network_diagnostics(
+  #   validated$comparisons, validated$studies, nma_fit
+  # )),
+  # tar_target(transitivity, build_transitivity_table(
+  #   validated$studies, validated$comparisons
+  # )),
+  # tar_target(certainty,   build_certainty_table(validated$rob, nma_fit)),
   #
   # tar_target(report, {
   #   quarto::quarto_render(here::here("reports", "rrmm-nma.qmd"))

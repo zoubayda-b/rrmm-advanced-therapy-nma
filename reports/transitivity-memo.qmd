@@ -1,0 +1,87 @@
+---
+title: "Transitivity memo"
+subtitle: "Is the network clinically credible enough to support the estimates?"
+author: "Zoubayda Baoubbou"
+date: "2026-12-08"
+format: html
+---
+
+::: {.callout-important}
+## Gate G4a
+A connected network is not automatically a credible network. This memo records
+the Phase 4B verdict: **go / modify / no-go**, with a reason on every line.
+:::
+
+# The question
+
+The NMA estimates relative PFS effects through a common standard-care anchor.
+That is only meaningful if the anchor means the same thing in each trial. This
+memo asks whether the four seed trials are similar enough on factors that modify
+the relative treatment effect.
+
+# Effect-modifier table
+
+Fill from `data/studies.csv` after Phase 4 extraction. Do not guess.
+
+| Trial | Median prior lines | Prior anti-CD38 exposure | Anti-CD38 refractory | Lenalidomide refractory | Triple-class exposed | Prior BCMA | High-risk cytogenetics | EMD | Follow-up (months) | Data cut |
+|---|---|---|---|---|---|---|---|---|---|---|
+| CARTITUDE-4 | | | | | | | | | | |
+| MajesTEC-3 | | | | | | | | | | |
+| MagnetisMM-5 | | | | | | | | | | |
+| MonumenTAL-3 | | | | | | | | | | |
+
+# The anchor
+
+- Preferred anchor: **DPd**.
+- Does every contributing trial use DPd, or does CARTITUDE-4 use physician's
+  choice of PVd **or** DPd?
+- If the anchor is composite, state the explicit clinical justification. A
+  composite SOC node is not a default.
+
+<!--
+TODO (Phase 8). One paragraph. If DPd is not a common comparator in every
+trial, say which trials connect only through PVd or a composite node and what
+that does to the estimate.
+-->
+
+# Biggest threat to transitivity
+
+<!--
+TODO (Phase 8). ONE sentence. Example structure:
+  "CARTITUDE-4 enrols a less heavily pretreated population and uses a mixed
+   PVd/DPd comparator, so the cilta-cel-vs-DPd estimate may not be exchangeable
+   with the bispecific trials that use a single standard-care regimen."
+-->
+
+# Diagnostics
+
+- Network connectivity: <!-- all nodes connected? list any disconnected node -->
+- One-trial edges: <!-- list them -->
+- Closed loops: <!-- if none, state that consistency is not empirically assessable -->
+- Heterogeneity: <!-- tau^2, I^2, Q; is tau^2 estimable? -->
+- Comparison with Bucher: <!-- does the NMA agree with the anchored Bucher estimate? -->
+
+# What would falsify the network
+
+<!--
+TODO (Phase 8). State a pre-specified result that would make you withdraw the
+NMA conclusion. Carry this into the report limitations.
+-->
+
+# Verdict
+
+<!--
+Choose one and justify in three lines:
+  [ ] GO      — network is connected and clinically exchangeable enough.
+  [ ] MODIFY  — restrict the network or drop a trial; re-run.
+  [ ] NO-GO   — do not fit an NMA; report anchored Bucher comparisons only.
+
+The field guide is explicit: do not force an NMA if the network is not credible.
+-->
+
+# Consequence for the report
+
+<!--
+TODO (Phase 8). State how the verdict changes the final report: which estimates
+are primary, which become exploratory, and which certainty ratings are capped.
+-->

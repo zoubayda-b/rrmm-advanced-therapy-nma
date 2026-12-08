@@ -1,9 +1,11 @@
 # =============================================================================
-# R/05-nma-bayesian.R — Bayesian NMA with gemtc, meta-regression with multinma
+# v2/nma-bayesian.R — DEFERRED to V2. Not part of the V1 pipeline.
+#
+# Bayesian NMA with gemtc, meta-regression with multinma.
 #
 # Inputs  : data/derived/nma-input.csv
 # Outputs : outputs/tables/nma-bayes-*.csv, outputs/figures/convergence-*.png
-# Unlock  : Phase 8
+# Unlock  : V2 (excluded from V1 by the 28 Nov 2026 field guide)
 #
 # The point of this phase is not "Bayesian is better". It is to compare the two
 # answers and explain any material difference. If they disagree, one of them is

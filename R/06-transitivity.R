@@ -1,32 +1,39 @@
 # =============================================================================
-# R/06-transitivity.R — effect modifiers, comparator-node analysis, backbone sensitivity
+# R/06-transitivity.R — effect modifiers and clinical credibility
 #
-# Inputs  : data/studies.csv, data/derived/nma-input.csv
-# Outputs : outputs/tables/transitivity.csv, outputs/tables/comparator-*.csv
-# Gate G4a: "a table of assumptions with evidence for and against; the conclusion
-#            names the main threat"
-# Unlock  : Phase 9
+# Inputs  : data/studies.csv, data/comparisons.csv
+# Outputs : outputs/tables/transitivity.csv, outputs/tables/effect-modifiers.csv
+# Gate G4a: "are the effect modifiers sufficiently balanced, or can you defend
+#            the imbalance?"
+# Unlock  : Phase 8
 #
-# This is the phase that makes the project publishable rather than procedural.
-# The network is connected; the patients are not.
+# This is the phase that makes the project defensible rather than procedural.
+# The network may be connected; the patients may not be exchangeable.
 # =============================================================================
 
-# TODO (Phase 9).
+# TODO (Phase 8).
 #
-#  1. effect-modifier table by trial: prior lines, anti-CD38 exposure/refractoriness,
-#     len-refractory, triple-class exposed, prior BCMA, high-risk cytogenetics,
-#     EMD, region, follow-up. (Most columns already exist in studies.csv.)
-#  2. assess transitivity qualitatively; name the biggest threat in ONE sentence.
-#  3. quantify where possible: subgroup by anti-CD38 status, meta-regression,
-#     exclude KarMMa-3.
-#  4. backbone sensitivity: add APOLLO, IKARIA-MM, OPTIMISMM, ELOQUENT-3 and
-#     decompose DPd / PVd / EPd. Show what changes.
+#  1. effect-modifier table by trial: prior lines, anti-CD38 exposure and
+#     refractoriness, lenalidomide refractoriness, triple-class exposure, prior
+#     BCMA, high-risk cytogenetics, EMD, region, follow-up, data maturity.
+#     Most columns already exist in studies.csv.
+#  2. assess transitivity qualitatively. Name the biggest threat in ONE sentence.
+#     The expected threat is CARTITUDE-4's mixed PVd/DPd comparator and earlier
+#     prior-line distribution.
+#  3. quantify where possible: subgroup by anti-CD38 status; sensitivity
+#     excluding a trial with a major population or comparator concern.
+#  4. judge the anchor: does DPd mean the same thing in every trial that
+#     contributes to it? If not, a composite SOC node needs explicit clinical
+#     justification or the network needs restricting.
 #  5. write "what would falsify this network" and carry it into the report.
 #
+# V1 boundary: comparator decomposition and network meta-regression are V2
+# extensions. Do not add them here.
+#
 # Deliverable sentence, of the form:
-#   "The estimate for X vs SOC is conditional on the control arms being
+#   "The estimate for X vs DPd is conditional on the control arms being
 #    exchangeable; that assumption fails most visibly in Y, and Z would show it."
 
-build_transitivity_table <- function(studies) {
-  stop("Not implemented — Phase 9.")
+build_transitivity_table <- function(studies, comparisons = NULL) {
+  stop("Not implemented — Phase 8.")
 }

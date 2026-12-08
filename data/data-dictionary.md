@@ -1,11 +1,14 @@
 # Data dictionary
 
-Every variable in `data/studies.csv`, `data/arms.csv`, `data/outcomes.csv` and
-`data/rob.csv`, defined once.
+Every variable in `data/studies.csv`, `data/arms.csv`, `data/outcomes.csv`,
+`data/comparisons.csv`, `data/sources.csv` and `data/rob.csv`, defined once.
 
 **Rule:** a variable that is not defined here cannot appear in a table. If you
 need a new variable, add it here first, then to the CSV, then to
 `R/01-validate.R`.
+
+**Scope:** V1 is PFS only. The `outcome` vocabulary leaves room for OS and
+safety tables, but those are not analysed in V1.
 
 ---
 
@@ -36,7 +39,7 @@ need a new variable, add it here first, then to the CSV, then to
 | `age_median` | Median age | years | results |
 | `follow_up_median` | Median follow-up | months | results |
 | `abstract_only` | Data available only as conference abstract / press release | `TRUE` / `FALSE` | — |
-| `network_role` | Role in the network | `primary`, `backbone` | — |
+| `network_role` | Role in the V1 network | `primary`, `backbone` | — |
 
 ## `arms.csv` — one row per arm
 
@@ -57,7 +60,7 @@ need a new variable, add it here first, then to the CSV, then to
 | `study_id` | Foreign key | — | — |
 | `arm_id` | Foreign key | — | — |
 | `treatment` | Canonical node (denormalised for convenience) | in `treatments` | — |
-| `outcome` | Outcome name | `PFS`, `OS`, `ORR`, `CR_or_better`, `MRD`, `CRS`, `ICANS`, `infection`, `discontinuation` | — |
+| `outcome` | Outcome name | V1 uses `PFS`; reserved: `OS`, `ORR`, `CR_or_better`, `MRD` | — |
 | `definition` | Exact definition used in this trial | text | publication |
 | `timepoint` | Timepoint for binary outcomes | e.g. `12 months` | publication |
 | `n` | Analysis-set size for this outcome | integer | publication |
@@ -66,14 +69,48 @@ need a new variable, add it here first, then to the CSV, then to
 | `effect` | Point estimate (on the analysis scale) | number > 0 | publication |
 | `ci_low` | Lower confidence limit | number | publication |
 | `ci_high` | Upper confidence limit | number | publication |
-| `source_table_figure_page` | Where in the publication the number came from | text, e.g. `Table 2, row PFS` | — |
+| `source_id` | Foreign key to `sources.csv` | — | — |
+| `source_table_figure_page` | Human-readable location inside the source | text, e.g. `Table 2, row PFS` | — |
+
+## `comparisons.csv` — one row per NMA contrast
+
+This is the analysis-ready edge list. It is derived from `outcomes.csv`, not
+typed independently. For a multi-arm trial, all contrasts share a `multi_arm_id`
+so the covariance structure is explicit.
+
+| Variable | Definition | Unit / allowed values | Source |
+|---|---|---|---|
+| `comparison_id` | Unique contrast identifier | text, e.g. `cartitude4_cilta_vs_dpd` | — |
+| `study_id` | Foreign key to `studies.csv` | — | — |
+| `treat1` | First treatment node | in `treatments` | — |
+| `treat2` | Second treatment node (reference side) | in `treatments` | — |
+| `TE` | Treatment effect on the log scale | number | derived |
+| `seTE` | Standard error of `TE` | number > 0 | derived |
+| `multi_arm_id` | Shared identifier for contrasts from the same multi-arm trial | text or blank | — |
+| `source_id` | Foreign key to `sources.csv` | — | — |
+| `notes` | Any caveat a reader must know | text | — |
+
+## `sources.csv` — one row per extracted source
+
+Traceability table. Every `outcomes.csv` row points here through `source_id`.
+
+| Variable | Definition | Unit / allowed values | Source |
+|---|---|---|---|
+| `source_id` | Unique source identifier | text, e.g. `cartitude4_pub` | — |
+| `study_id` | Foreign key to `studies.csv` | — | — |
+| `source_type` | Kind of source | `journal`, `abstract`, `supplement`, `registry`, `press_release` | — |
+| `publication` | Full citation or identifier | text | — |
+| `data_cut` | Data cut reported by this source | ISO date | — |
+| `location` | DOI, URL, abstract number or supplement path | text | — |
+| `accessed` | Date the source was accessed | ISO date | — |
+| `notes` | e.g. `verify arms`, `immature PFS` | text | — |
 
 ## `rob.csv` — one row per trial/outcome/domain
 
 | Variable | Definition | Unit / allowed values | Source |
 |---|---|---|---|
 | `study_id` | Foreign key | — | — |
-| `outcome` | Outcome the judgement applies to | as above | — |
+| `outcome` | Outcome the judgement applies to | `PFS` in V1 | — |
 | `domain` | RoB 2 domain | `D1`–`D5` | — |
 | `judgement` | Domain judgement | `Low`, `Some concerns`, `High` | — |
 | `support` | The evidence supporting the judgement | text | publication |
@@ -85,8 +122,8 @@ need a new variable, add it here first, then to the CSV, then to
 A correctly sourced `outcomes.csv` row looks like this:
 
 ```
-study_id,arm_id,treatment,outcome,definition,timepoint,n,events,effect_type,effect,ci_low,ci_high,source_table_figure_page
-cartitude4,exp,cilta-cel,PFS,Investigator-assessed per IMWG,,,,HR,0.26,0.18,0.38,Table 1 primary endpoint
+study_id,arm_id,treatment,outcome,definition,timepoint,n,events,effect_type,effect,ci_low,ci_high,source_id,source_table_figure_page
+cartitude4,exp,cilta-cel,PFS,Investigator-assessed per IMWG,,,,HR,0.26,0.18,0.38,cartitude4_pub,Table 1 primary endpoint
 ```
 
 Note what is **not** there: no derived numbers, no p-values, no "approximately".
@@ -106,3 +143,9 @@ The point estimate and both limits, each traceable.
 8. Units are consistent within a column.
 9. `abstract_only == TRUE` rows are flagged and countable.
 10. `network_role` ∈ {`primary`, `backbone`}.
+11. Every `source_id` in `outcomes.csv` and `comparisons.csv` exists in `sources.csv`.
+12. Every `study_id` in `arms.csv`, `outcomes.csv`, `comparisons.csv`, `sources.csv`
+    and `rob.csv` exists in `studies.csv`.
+13. Every `treat1` / `treat2` in `comparisons.csv` is in `treatments`, and
+    `treat1 != treat2`.
+14. `TE` is finite and `seTE > 0` for every contrast.

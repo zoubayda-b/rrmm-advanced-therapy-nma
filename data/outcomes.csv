@@ -1,1 +1,1 @@
-study_id,arm_id,treatment,outcome,definition,timepoint,n,events,effect_type,effect,ci_low,ci_high,source_table_figure_page
+study_id,arm_id,treatment,outcome,definition,timepoint,n,events,effect_type,effect,ci_low,ci_high,source_id,source_table_figure_page

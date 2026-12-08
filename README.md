@@ -1,61 +1,157 @@
 # rrmm-advanced-therapy-nma
 
-**CAR-T, bispecifics and dual-bispecific combinations in early relapsed multiple myeloma:
-an anchored network meta-analysis where the comparator is the problem.**
+**Advanced therapies in relapsed/refractory multiple myeloma:
+an anchored indirect comparison and frequentist network meta-analysis of
+progression-free survival.**
 
 | | |
 |---|---|
-| **Status** | Phase 0 — question not yet locked |
-| **Data cut** | 2026-11-15 (ASH 2026 abstracts flagged separately) |
-| **Population** | RRMM, 1–4 prior lines, lenalidomide-exposed/refractory, no prior BCMA therapy |
-| **Primary outcome** | Progression-free survival (HR) |
-| **Language / stack** | R 4.6.1 · renv · Quarto · targets |
+| **Version** | V1 — planning / Phase 0 |
+| **Project guide** | RRMM V1 Field Guide, 28 November 2026 |
+| **Population** | Adults with RRMM, core focus 1–3 prior lines (deviations documented) |
+| **Outcome** | Progression-free survival (HR, 95% CI) — PFS only in V1 |
+| **Design** | Randomised controlled trials |
+| **Primary method** | Anchored Bucher comparison + frequentist NMA (`netmeta`) |
+| **Credibility** | RoB 2 (studies) · CINeMA (key comparisons) |
+| **Stack** | R · renv · Quarto |
 | **Author** | Zoubayda Baoubbou |
 
 ---
 
-## The six questions this repository must answer
+## Read this first
 
-These are the questions a stranger asks before they trust anything in this repo.
-They are also the questions you will be asked in the defence. Fill them in as the
-project progresses — an empty answer is a to-do, not a failure.
+V1 is a focused PFS project, **not** a class-level review of every advanced
+therapy. The four named trials below are **seed candidates, not a locked
+network**. The network must pass the Phase 4B feasibility gate before an NMA is
+fitted. If it does not, the project falls back to anchored Bucher comparisons.
 
-### 1. What decision does this answer?
+Do not start with R. Start with Phase 0.
 
-> **TODO (Phase 0).** One paragraph, no jargon: who is deciding what, and what
-> would they do differently depending on the answer? If no decision changes, the
-> project is an exercise, not a decision aid.
+## The one-sentence version
 
-### 2. What data?
+Estimate relative PFS effects for selected advanced therapy regimens versus a
+standard-care anchor in RRMM, using an anchored Bucher comparison and a
+frequentist NMA, then judge whether the network is clinically credible enough to
+support those estimates.
 
-> **TODO (Phase 4).** Six randomised trials of advanced therapies in early
-> relapsed myeloma: CARTITUDE-4, KarMMa-3, MajesTEC-3, MagnetisMM-5,
-> MonumenTAL-3, MonumenTAL-6. Three are multi-arm. Four backbone trials
-> (APOLLO, IKARIA-MM, OPTIMISMM, ELOQUENT-3) are used only in the
-> decomposed-comparator sensitivity analysis.
->
-> Record here: which data cut, which are abstract-only, and what you refused to
-> include.
+## Scope (V1)
 
-### 3. What method?
+| Element | V1 decision |
+|---|---|
+| Question | Relative PFS effects of selected advanced therapy regimens vs a standard-care anchor in RRMM |
+| Population | Adults with RRMM in eligible randomised populations; core focus 1–3 prior lines |
+| Interventions | Advanced regimens from CAR-T, bispecific, ADC and CELMoD categories — **only those with eligible RCT evidence** |
+| Comparator | Standard-care anchor; **DPd preferred** if common. Composite SOC only with explicit clinical justification |
+| Outcome | PFS as HR with 95% CI |
+| Design | Randomised controlled trials |
+| Primary method | Anchored Bucher indirect comparison + frequentist NMA, subject to network adequacy |
+| Model | Common-effect primary if sparse; random-effects only if heterogeneity is estimable |
+| Final product | Reproducible repo, Quarto report, one-page decision memo, 10-minute defence |
 
-> **TODO (Phase 2).** Systematic review → pairwise meta-analysis → Bucher →
-> frequentist NMA (netmeta) → Bayesian NMA (gemtc) → network meta-regression
-> (multinma) → RoB 2 → CINeMA. State the primary model **before** seeing results.
+**Excluded from V1 (V2 extensions, not failures):** Bayesian NMA, meta-regression,
+OS NMA, detailed safety NMA, comparator decomposition, class-level pooling,
+individual patient data and full cost-effectiveness modelling. The previous
+Bayesian draft is preserved in [`v2/`](v2/).
 
-### 4. What assumptions carry the weight?
+## Candidate trials (verify every detail)
 
-> **TODO (Phase 9).** The headline assumption of this project is that the six
-> control arms are exchangeable enough to be modelled as one node. They are not
-> interchangeable populations: prior anti-CD38 exposure ranges from ~6% to
-> required. Name the assumption, and name the diagnostic that would falsify it.
+These are candidates, not confirmed inclusions. Verify arm, population,
+comparator, data cut and PFS estimate from the publication, supplement or registry.
 
-### 5. What would change the conclusion?
+| Trial | Advanced arm | Comparator | Main V1 concern |
+|---|---|---|---|
+| CARTITUDE-4 | Cilta-cel | Physician's choice of PVd or DPd | Mixed comparator; prior-line differences |
+| MajesTEC-3 | Teclistamab-based regimen | Standard care; verify exact arms | Verify population, comparator, data maturity |
+| MagnetisMM-5 | Elranatamab + daratumumab | Standard care; verify exact arms | Multi-arm correlation; verify arms |
+| MonumenTAL-3 | Talquetamab + daratumumab | Standard care; verify exact arms | Verify population, comparator, data maturity |
 
-> **TODO (Phase 9).** Pre-specify the results that would make you withdraw the
-> recommendation — not after you see them.
+## The treatment-node rule
 
-### 6. How do I rerun it?
+A node is a **full treatment strategy**, not a drug class. Do not create nodes
+called "CAR-T", "bispecific", "ADC" or "CELMoD". Class-level pooling is a
+different question and is usually not defensible with sparse evidence.
+
+## What "anchored" means
+
+If Trial 1 compares A with C and Trial 2 compares B with C, and the trials are
+similar enough on effect modifiers, the A-vs-B effect can be estimated through
+the common comparator C.
+
+**Transitivity:** the patients, prior treatments, comparator regimens and trial
+circumstances must be similar enough that the anchor means the same thing in
+each trial. If not, the comparison may be computable but clinically misleading.
+
+## Repository map
+
+```
+rrmm-advanced-therapy-nma/
+├── data/
+│   ├── raw/search/          # saved search exports + query log (never edited)
+│   ├── derived/             # analysis-ready data, regenerated by the pipeline
+│   ├── studies.csv          # one row per trial
+│   ├── arms.csv             # one row per arm
+│   ├── outcomes.csv         # one row per trial/arm/outcome
+│   ├── comparisons.csv      # one row per NMA contrast
+│   ├── sources.csv          # traceability for every extracted number
+│   ├── rob.csv              # one row per trial/outcome/domain
+│   └── data-dictionary.md   # every variable defined
+├── R/
+│   ├── 00-setup.R           # paths, packages, theme, seed, treatment vocabulary
+│   ├── 01-validate.R        # data-layer assertions
+│   ├── 02-pairwise.R        # effect measures + pairwise meta-analysis
+│   ├── 03-bucher.R          # anchored Bucher comparison
+│   ├── 04-nma.R             # frequentist NMA with netmeta
+│   ├── 05-diagnostics.R     # network plot, consistency, comparison with Bucher
+│   ├── 06-transitivity.R    # effect modifiers and clinical credibility
+│   ├── 07-cinema.R          # RoB 2 + CINeMA certainty
+│   └── 08-run-all.R         # convenience runner
+├── reports/
+│   ├── protocol.qmd             # frozen protocol (Phase 2)
+│   ├── bucher-learning-note.qmd # hand calculation memo (Phase 6)
+│   ├── transitivity-memo.qmd    # credibility memo (Phase 8)
+│   └── rrmm-nma.qmd             # final report (Phase 10)
+├── outputs/
+│   ├── figures/
+│   └── tables/
+├── tests/
+│   └── test-bucher.R
+├── v2/                      # deferred extensions, not part of V1
+├── _targets.R
+├── _quarto.yml
+├── CITATION.cff
+└── renv.lock
+```
+
+## Phase status
+
+| Phase | What you do | Deliverable / gate | State |
+|---|---|---|---|
+| 0 | Understand the problem; write the question; draw the star network | `project-question.md`, diagram, glossary | ⬜ |
+| 1 | Install R/RStudio/Git/Zotero; create repo; first commit | working repo, README, basic R script | ✅ |
+| 2 | Write and freeze the protocol | `reports/protocol.qmd` | ⬜ |
+| 3 | Search, screen, PRISMA counts | search log, exports, screening log | ⬜ |
+| 4 | Read trials, extract data, build dictionary | extraction workbook, source table | ⬜ |
+| 4B | **Network feasibility gate** | `network-feasibility-memo` — go / modify / no-go | ⬜ |
+| 5 | Effect measures + pairwise MA | toy meta-analysis, forest plot | ⬜ |
+| 6 | Bucher by hand and by code | tested `bucher()` + learning note | ⬜ |
+| 7 | Network and frequentist NMA | network plot, NMA dataset, results table | ⬜ |
+| 8 | Transitivity, consistency, robustness | `transitivity-memo.qmd`, diagnostics | ⬜ |
+| 9 | Risk of bias and certainty | `rob.csv`, RoB figure, CINeMA table | ⬜ |
+| 10 | Report | `reports/rrmm-nma.qmd`, rendered HTML | ⬜ |
+| 11 | Reproducibility and QC | `renv.lock`, tests, fresh-clone check | ⬜ |
+| 12 | Release and defence | final repo, memo, slides | ⬜ |
+
+## Gates that matter most
+
+| Gate | Question you must answer | If the answer is no |
+|---|---|---|
+| 0 | Can you explain why an indirect comparison is possible and what transitivity means, without notes? | Re-read the concept and redo the exercise. Do not start R. |
+| 4B | Do the trials support a credible common anchor and a connected, clinically defensible network? | Modify the network, narrow the scope, or fall back to anchored Bucher. Do not force an NMA. |
+| 6 | Can you calculate the Bucher estimate by hand and explain the standard error? | Do not use the R function until hand and code agree. |
+| 8 | Are the effect modifiers sufficiently balanced, or can you defend the imbalance? | Downgrade certainty, restrict the network, or present as exploratory. |
+| 12 | Can you defend the question, methods, assumptions, limitations and conclusion without reading? | Return to the relevant phase. |
+
+## How to rerun it
 
 ```r
 # 1. Restore the exact package environment
@@ -69,91 +165,35 @@ quarto::quarto_render("reports/protocol.qmd")
 ```
 
 A fresh clone must satisfy: `renv::restore()` → `tar_make()` → every table and
-figure reappears. That is gate **G5**.
-
----
-
-## Repository map
-
-```
-rrmm-advanced-therapy-nma/
-├── data/
-│   ├── raw/search/          # saved search exports + query log (never edited)
-│   ├── derived/             # analysis-ready data, regenerated by the pipeline
-│   ├── studies.csv          # one row per trial
-│   ├── arms.csv             # one row per arm
-│   ├── outcomes.csv         # one row per trial/arm/outcome
-│   ├── rob.csv              # one row per trial/outcome/domain
-│   └── data-dictionary.md   # every variable defined
-├── R/
-│   ├── 00-setup.R           # paths, packages, theme, seed, treatment vocabulary
-│   ├── 01-validate.R        # assertions that the data layer is internally coherent
-│   ├── 02-pairwise.R        # effect measures + pairwise meta-analysis
-│   ├── 03-bucher.R          # bucher() and its tests
-│   ├── 04-nma-frequentist.R # netmeta
-│   ├── 05-nma-bayesian.R    # gemtc / multinma
-│   ├── 06-transitivity.R    # effect modifiers, meta-regression, backbone sensitivity
-│   ├── 07-cinema.R          # RoB 2 + CINeMA certainty
-│   └── 08-run-all.R         # convenience runner (mirrors _targets.R)
-├── reports/
-│   ├── protocol.qmd         # the frozen protocol (Phase 2 deliverable)
-│   └── rrmm-nma.qmd         # the final report (Phase 11 deliverable)
-├── outputs/
-│   ├── figures/
-│   └── tables/
-├── tests/
-│   └── test-bucher.R
-├── _targets.R               # pipeline definition
-├── _quarto.yml              # report configuration
-└── renv.lock                # the reproducibility contract
-```
-
-## Phase status
-
-| Phase | Deliverable | Gate | State |
-|---|---|---|---|
-| 0 | PICO, network sketch, protocol v0.1 | G1 | ⬜ in progress |
-| 1 | Repo + reproducible environment | — | ✅ |
-| 2 | Protocol frozen, tag `protocol-v1.0` | G1 | ⬜ |
-| 3 | Search, screening, PRISMA | — | ⬜ |
-| 4 | Validated data layer, tag `data-v1.0` | G2 | ⬜ |
-| 5 | Effect measures + pairwise | — | ⬜ |
-| 6 | Bucher by hand and by code | G3a | ⬜ |
-| 7 | Frequentist NMA | G3b | ⬜ |
-| 8 | Bayesian NMA | — | ⬜ |
-| 9 | Transitivity + comparator analysis | G4a | ⬜ |
-| 10 | RoB 2 + CINeMA | G4b | ⬜ |
-| 11 | Quarto report, one-command rebuild | G5 | ⬜ |
-| 12 | Release `v1.0` | — | ⬜ |
-| 13 | Memo, post, defence | — | ⬜ |
+figure reappears.
 
 ## Decisions log
 
-Judgement calls that a reader would otherwise have to reverse-engineer.
-Add a row every time you make one. This log *is* the project's intellectual
-content.
-
 | # | Date | Decision | Why | Reversible? |
 |---|---|---|---|---|
-| D1 | 2026-11-25 | Four relational tables (`studies/arms/outcomes/rob`) instead of the single `extraction.csv` shown in Appendix A of the brief | Phase 4 and Appendix B both specify four tables; the schema in Appendix B is written as four files. A single flat file cannot represent multi-arm trials without duplication. | Yes — a view can be exported to CSV at any time |
-| D2 | 2026-11-25 | Backbone trials live in the same four tables with `network_role = "backbone"` instead of a separate `backbone.csv` | Keeps one vocabulary and one validation path; the backbone is a *subset selection*, not a different data structure | Yes |
+| D1 | 2026-11-25 | Four relational tables (`studies/arms/outcomes/rob`) plus `comparisons` and `sources` | Multi-arm trials cannot be represented in one flat file without duplication; every number needs a source row | Yes |
+| D2 | 2026-11-25 | Backbone trials, if used, live in the same tables with `network_role = "backbone"` | One vocabulary and one validation path | Yes |
+| D3 | 2026-12-08 | V1 scope locked to the four seed trials in the 28 Nov field guide | The guide defines a focused PFS project; KarMMa-3 and MonumenTAL-6 leave the seed list pending Phase 4B | Yes — via amendments log |
+| D4 | 2026-12-08 | **DPd is the preferred anchor**; composite SOC only with explicit justification | A single common regimen makes "anchored" meaningful; a composite anchor is a transitivity risk | Yes — via amendments log |
+| D5 | 2026-12-08 | Bayesian NMA, meta-regression, OS NMA and comparator decomposition deferred to V2 | Explicit V1 boundary in the field guide | Yes — work preserved in `v2/` |
 
 ## Conventions
 
-- **No number without a source.** Every row in `outcomes.csv` carries
-  `source_table_figure_page`.
+- **No number without a source.** Every row in `outcomes.csv` carries a `source_id`
+  pointing to `sources.csv`.
 - **Abstract-only data is flagged**, never silently pooled with full-text data.
-- **No modelling before the protocol is frozen.** Analysis scripts are stubs until
-  `protocol-v1.0` is tagged.
-- **Scripts are numbered and idempotent**: each reads from the previous stage's
-  output and writes only to `data/derived/` or `outputs/`.
+- **No modelling before the protocol is frozen.**
+- **Scripts are numbered and idempotent**: each reads the previous stage's output
+  and writes only to `data/derived/` or `outputs/`.
+- **Do not interpret rankings as proof of clinical superiority.**
+- **Treat AI output as a draft.** Verify every number, citation and trial detail.
 
 ## Licence
 
-TBD at release (Phase 12). Code is intended to be MIT-licensed; the extracted
-data remain subject to the terms of the source publications.
+Code is intended to be MIT-licensed. The extracted data remain subject to the
+terms of the source publications.
 
 ## Citation
 
-`CITATION.cff` will be added at release. Until then, cite the repository URL and
-the data cut.
+See [`CITATION.cff`](CITATION.cff). Until release, cite the repository URL and
+the V1 field guide date (28 November 2026).

@@ -1,0 +1,97 @@
+---
+title: "Bucher learning note"
+subtitle: "Anchored indirect comparison by hand, then by code"
+author: "Zoubayda Baoubbou"
+date: "2026-12-08"
+format: html
+---
+
+::: {.callout-important}
+## Gate G3a
+Do not use the R function until the hand calculation and the function agree to
+six decimal places. This note is the evidence that they do.
+:::
+
+# Why this note exists
+
+The Bucher method is the conceptual core of the project. If you cannot calculate
+an anchored indirect HR by hand and explain its standard error, an NMA output is
+just a number you cannot defend. This note records the hand calculation, the
+Excel check and the unit test.
+
+# The method
+
+Work on the log scale. Let $d = \log(HR)$.
+
+$$
+d_{AC} = d_{AB} - d_{BC}
+$$
+
+$$
+se_{AC} = \sqrt{se_{AB}^2 + se_{BC}^2}
+$$
+
+$$
+HR_{AC} = \exp(d_{AC}), \qquad
+CI_{AC} = \exp\!\left(d_{AC} \pm 1.96\,se_{AC}\right)
+$$
+
+This requires a **star network**: A vs C and B vs C, with no direct A-vs-B
+evidence, and trials similar enough that C means the same thing in both.
+
+# Step 1 — recover log HR and SE from a published HR and CI
+
+For a published HR with 95% CI:
+
+$$
+SE = \frac{\log(ci_{high}) - \log(ci_{low})}{2 \times 1.96}
+$$
+
+<!--
+TODO (Phase 6). Fill in one real trial:
+  Trial 1: A vs C. HR = ____ (95% CI ____ to ____).
+  Trial 2: B vs C. HR = ____ (95% CI ____ to ____).
+
+  d_AC = ____, se_AC = ____
+  d_BC = ____, se_BC = ____
+-->
+
+# Step 2 — hand calculation
+
+<!--
+TODO (Phase 6). Show every intermediate value, not just the answer.
+
+  d_AB = d_AC - d_BC = ____
+  se_AB = sqrt(se_AC^2 + se_BC^2) = ____
+  HR_AB = exp(d_AB) = ____
+  95% CI = exp(d_AB +/- 1.96 * se_AB) = ____ to ____
+
+  Interpretation in one sentence: ____
+-->
+
+# Step 3 — Excel check
+
+<!--
+TODO (Phase 6). Reproduce the same numbers in Excel with LN(), EXP() and
+SQRT(). Paste the formulas and the result. The point is an independent
+implementation, not a prettier table.
+-->
+
+# Step 4 — R function and unit test
+
+<!--
+TODO (Phase 6). Implement bucher() in R/03-bucher.R, then complete
+tests/test-bucher.R. Record the test output here.
+
+  testthat::test_file("tests/test-bucher.R")
+-->
+
+# Step 5 — what the number does not tell you
+
+- It does not test consistency. Bucher cannot detect a broken anchor.
+- It assumes the two trials are exchangeable on effect modifiers.
+- It assumes the comparator is the same regimen, or a defensibly exchangeable one.
+- It is a fixed-effect calculation; it does not borrow strength across a network.
+
+Write one paragraph: **under what clinical condition would you not trust this
+estimate?**

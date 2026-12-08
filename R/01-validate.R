@@ -1,7 +1,8 @@
 # =============================================================================
 # R/01-validate.R — assertions that the data layer is internally coherent
 #
-# Inputs  : data/studies.csv, data/arms.csv, data/outcomes.csv, data/rob.csv
+# Inputs  : data/studies.csv, data/arms.csv, data/outcomes.csv,
+#           data/comparisons.csv, data/sources.csv, data/rob.csv
 # Outputs : none. Fails loudly, or writes outputs/tables/validation-log.txt
 # Gate G2 : "validation passes; every number traceable; data dictionary complete"
 # Unlock  : Phase 4 — after the protocol is frozen at protocol-v1.0
@@ -12,7 +13,8 @@
 # =============================================================================
 
 # TODO (Phase 4): implement. Keep the signature so _targets.R can call it.
-validate_data <- function(studies, arms, outcomes, rob, treatments) {
+validate_data <- function(studies, arms, outcomes, comparisons, sources, rob,
+                          treatments) {
   stop("Not implemented — Phase 4. Freeze the protocol first (see reports/protocol.qmd).")
 }
 
@@ -28,6 +30,10 @@ validate_data <- function(studies, arms, outcomes, rob, treatments) {
 #  8. units consistent within a column              months vs weeks, % vs proportion
 #  9. abstract_only rows are flagged and countable  so the sensitivity analysis can find them
 # 10. network_role %in% c("primary","backbone")     so the backbone sensitivity is reproducible
+# 11. every source_id exists in sources.csv          so every number is traceable
+# 12. every study_id exists in studies.csv           referential integrity
+# 13. treat1/treat2 are in treatments and differ      valid NMA edges
+# 14. TE is finite and seTE > 0                       valid contrasts
 #
 # Two further checks worth adding once the data exist:
 #  - every `arm_id` in outcomes.csv exists in arms.csv   (referential integrity)

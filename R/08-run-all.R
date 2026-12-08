@@ -15,15 +15,15 @@ scripts <- c(
   "01-validate.R",
   "02-pairwise.R",
   "03-bucher.R",
-  "04-nma-frequentist.R",
-  "05-nma-bayesian.R",
+  "04-nma.R",
+  "05-diagnostics.R",
   "06-transitivity.R",
   "07-cinema.R"
 )
 
 for (s in scripts) {
   message("--- ", s, " ---")
-  # TODO (Phase 11): replace with a call into each script's exported function,
+  # TODO (Phase 10): replace with a call into each script's exported function,
   # so this file orchestrates rather than executes.
 }
 

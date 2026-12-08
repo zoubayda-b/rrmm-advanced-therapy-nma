@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this repository, please cite it as below."
+title: "Advanced therapies in relapsed/refractory multiple myeloma: an anchored indirect comparison and frequentist network meta-analysis of progression-free survival"
+abstract: >-
+  A reproducible evidence-synthesis project estimating relative progression-free
+  survival effects of selected advanced therapy regimens versus a standard-care
+  anchor in relapsed/refractory multiple myeloma, using an anchored Bucher
+  comparison and a frequentist network meta-analysis subject to network adequacy.
+version: 0.1.0
+date-released: 2026-12-08
+license: MIT
+type: software
+authors:
+  - family-names: Baoubbou
+    given-names: Zoubayda
+repository-code: "https://github.com/zoubayda-b/rrmm-advanced-therapy-nma"
+keywords:
+  - multiple myeloma
+  - network meta-analysis
+  - indirect treatment comparison
+  - progression-free survival
+  - evidence synthesis
+  - health technology assessment
